@@ -1,0 +1,61 @@
+# APIBase configuration. Copy to config.toml and adjust.
+# Secrets can also come from environment variables:
+#   APIBASE_SECRET_KEY, APIBASE_DEBUG, APIBASE_DB_PASSWORD, APIBASE_ADMIN_PASSWORD
+# Point to another file with APIBASE_CONFIG=/path/to/config.toml
+
+[app]
+name = "Strom Board"
+debug = true                      # set false in production
+secret_key = ""                   # empty -> generated once into .secret_key
+allowed_hosts = ["*"]
+csrf_trusted_origins = []         # e.g. ["https://api.example.com"]
+time_zone = "UTC"
+extra_apps = []                   # extra Django apps, in addition to settings.py
+
+[database]
+engine = "sqlite"                 # sqlite | postgres | mysql
+name = "db.sqlite3"               # file path for sqlite, database name otherwise
+user = ""
+password = ""
+host = "localhost"
+port = 0                          # 0 -> 5432 for postgres, 3306 for mysql
+conn_max_age = 60
+
+# PostgreSQL example (install with: uv sync --extra postgres)
+# engine = "postgres"
+# name = "apibase"
+# user = "apibase"
+# password = "secret"
+# host = "localhost"
+
+# MySQL example (install with: uv sync --extra mysql)
+# engine = "mysql"
+# name = "apibase"
+# user = "apibase"
+# password = "secret"
+
+[admin]
+# Used by `manage.py create_default_admin`
+username = "admin"
+email = "admin@example.com"
+password = ""                     # empty -> random password printed once
+must_change_password = true       # force change on first login
+new_users_must_change_password = true
+site_header = "Strom Board Administration"
+site_title = "Strom Board Admin"
+site_symbol = "api"               # Material Symbols icon next to the title (fonts.google.com/icons)
+environment = ""                  # badge in the admin header, e.g. "Production"; empty -> "Development" when debug
+auto_register_models = true       # every model shows up in the admin automatically
+auto_register_exclude = ["sessions", "contenttypes", "auth.permission"]
+
+[api]
+title = "Strom Board API"
+docs_enabled = true               # Swagger UI at /api/docs
+token_ttl_hours = 24              # 0 -> tokens never expire
+token_reveal = true               # keep API token keys (encrypted) so admins can view them again
+token_encryption_key = ""         # empty -> derived from secret_key; or set APIBASE_TOKEN_KEY
+
+[server]
+bind = "0.0.0.0:8000"
+workers = 3
+timeout = 60

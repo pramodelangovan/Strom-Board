@@ -1,0 +1,500 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* ---- design.md §2: colour tokens ------------------------------------------------ */
+:root {
+  --bg-dark: #07090e;
+  --bg-card: rgba(12, 17, 26, 0.7);
+  --grid-line: rgba(255, 255, 255, 0.06);
+  --border-line: rgba(255, 255, 255, 0.15);
+
+  --primary: #00d4ff;
+  --primary-glow: rgba(0, 212, 255, 0.4);
+  --primary-dim: #007a99;
+
+  --info: #00d4ff;
+  --info-glow: rgba(0, 212, 255, 0.35);
+  --success: #00ff88;
+  --success-glow: rgba(0, 255, 136, 0.35);
+  --warning: #ffb800;
+  --warning-glow: rgba(255, 184, 0, 0.35);
+  --danger: #ff2e63;
+  --danger-glow: rgba(255, 46, 99, 0.35);
+
+  --text-active: #ffffff;
+  --text-muted: #64748b;
+  /* body copy: between muted and active, for 4.5:1 contrast on the dark base */
+  --text-body: #c3ccd9;
+
+  /* design.md §6: shell sizes */
+  --navbar-h: 56px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+
+  /* design.md §11: board-room glass (Apple-style frosted panels) */
+  --glass-bg: rgba(28, 31, 40, 0.58);
+  --glass-bg-strong: rgba(34, 38, 48, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-hover: rgba(255, 255, 255, 0.08);
+  --glass-active: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --glass-radius: 20px;
+  --glass-blur: blur(28px) saturate(170%);
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif;
+}
+
+/* Tailwind theme: exposes the tokens as utilities (bg-card, text-primary, border-line, ...) */
+@theme inline {
+  --color-bg: var(--bg-dark);
+  --color-card: var(--bg-card);
+  --color-line: var(--border-line);
+  --color-grid: var(--grid-line);
+  --color-primary: var(--primary);
+  --color-primary-dim: var(--primary-dim);
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-active: var(--text-active);
+  --color-muted: var(--text-muted);
+  --color-body: var(--text-body);
+
+  --font-sans: "Inter Variable", Inter, Roboto, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+  --radius-none: 0px;
+  --shadow-glow: 0 0 12px var(--primary-glow);
+  --shadow-glow-sm: 0 0 6px var(--primary-glow);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-dark);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* design.md §9.7: visible focus ring */
+:focus-visible {
+  outline: 1px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+}
+
+::selection {
+  background: rgba(0, 212, 255, 0.3);
+  color: #fff;
+}
+
+/* ---- design.md §3: HUD utilities ------------------------------------------------- */
+@layer components {
+  .hud-grid-bg {
+    background-color: var(--bg-dark);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .hud-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-line);
+    border-radius: 0;
+    backdrop-filter: blur(8px);
+    position: relative;
+  }
+  .hud-card::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 6px;
+    height: 6px;
+    border-top: 2px solid var(--primary);
+    border-left: 2px solid var(--primary);
+  }
+
+  .hud-label {
+    font-size: 11px;
+    line-height: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+
+  .hud-glow-text {
+    text-shadow: 0 0 8px var(--primary-glow);
+  }
+
+  .measurement-line {
+    display: flex;
+    align-items: center;
+    height: 20px;
+  }
+  .measurement-line::before,
+  .measurement-line::after {
+    content: "";
+    width: 1px;
+    height: 10px;
+    background-color: var(--primary);
+  }
+  .measurement-line-bar {
+    flex-grow: 1;
+    height: 1px;
+    background-color: var(--primary);
+    box-shadow: 0 0 6px var(--primary-glow);
+  }
+}
+
+/* ---- design.md §11: board-room glass layer ------------------------------------------ */
+@layer components {
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--glass-radius);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+    color: var(--text-body);
+    font-family: var(--font-system);
+  }
+
+  .glass-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.82);
+    transition: background-color 120ms, color 120ms, box-shadow 120ms, transform 80ms;
+  }
+  .glass-btn:hover:not(:disabled) {
+    background: var(--glass-hover);
+    color: #fff;
+  }
+  .glass-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .glass-btn:disabled {
+    opacity: 0.35;
+  }
+  .glass-btn[aria-pressed="true"] {
+    background: var(--glass-active);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .glass-btn-primary {
+    background: var(--primary);
+    color: #04121a;
+  }
+  .glass-btn-primary:hover:not(:disabled) {
+    background: #33ddff;
+    color: #04121a;
+  }
+
+  .glass-input {
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.25);
+    padding: 0 10px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  .glass-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.18);
+  }
+  textarea.glass-input {
+    height: auto;
+  }
+  select.glass-input option {
+    background: #1b1e26;
+  }
+
+  .glass-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .glass-seg {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .glass-seg > button {
+    flex: 1;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  /* semicircle show/hide tabs */
+  .glass-tab {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    color: rgba(255, 255, 255, 0.75);
+    box-shadow: var(--glass-shadow);
+    transition: color 120ms, background-color 120ms;
+  }
+  .glass-tab:hover {
+    color: var(--primary);
+    background: rgba(44, 48, 60, 0.9);
+  }
+  .glass-tab-left {
+    left: 100%;
+    top: 50%;
+    width: 18px;
+    height: 52px;
+    margin-left: 6px;
+    transform: translateY(-50%);
+    border-radius: 0 999px 999px 0;
+    border-left: 0;
+  }
+  .glass-tab-right {
+    right: 100%;
+    top: 50%;
+    width: 18px;
+    height: 52px;
+    margin-right: 6px;
+    transform: translateY(-50%);
+    border-radius: 999px 0 0 999px;
+    border-right: 0;
+  }
+  .glass-tab-bottom {
+    bottom: 100%;
+    left: 50%;
+    width: 56px;
+    height: 18px;
+    margin-bottom: 6px;
+    transform: translateX(-50%);
+    border-radius: 999px 999px 0 0;
+    border-bottom: 0;
+  }
+
+  /* ---- canvas ---- */
+  .wb-canvas {
+    background-color: var(--bg-dark);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  }
+  .wb-text {
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .wb-text.wb-editing {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.5);
+  }
+  .wb-sticky {
+    padding: 16px;
+    border-radius: 6px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  }
+  [data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    opacity: 0.45;
+  }
+  .wb-card {
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(30, 34, 44, 0.82);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    font-family: var(--font-system);
+    color: var(--text-body);
+  }
+  .wb-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .wb-pill {
+    font-size: 11px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .wb-poll-option {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 14px;
+    transition: background-color 120ms;
+  }
+  .wb-poll-option:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .wb-poll-chosen {
+    box-shadow: inset 0 0 0 1.5px var(--primary);
+  }
+  .wb-poll-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: rgba(0, 212, 255, 0.18);
+    transition: width 300ms ease;
+  }
+  .wb-poll-mark {
+    position: relative;
+    display: flex;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+  }
+  .wb-poll-chosen .wb-poll-mark {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #04121a;
+  }
+  .wb-comment-pin {
+    position: relative;
+    display: flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px 999px 999px 4px;
+    background: var(--warning);
+    color: #1f1500;
+    font: 700 13px var(--font-system);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  }
+  .wb-comment-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #04121a;
+    font-size: 10px;
+    line-height: 18px;
+  }
+  .wb-comment-pop {
+    position: absolute;
+    left: 42px;
+    top: 0;
+    width: 300px;
+    cursor: auto;
+    user-select: text;
+  }
+  .wb-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+  .wb-connector-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: rgba(7, 9, 14, 0.9);
+    color: #fff;
+    font: 500 13px var(--font-system);
+    white-space: nowrap;
+  }
+
+  /* selection & handles */
+  .wb-sel {
+    pointer-events: none;
+    border-style: solid;
+    border-color: var(--primary);
+  }
+  .wb-sel-group {
+    position: absolute;
+    pointer-events: none;
+    border-style: dashed;
+    border-color: rgba(0, 212, 255, 0.6);
+  }
+  .wb-handle {
+    position: absolute;
+    border-radius: 999px;
+    background: #fff;
+    border-style: solid;
+    border-color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+  .wb-handle-attached {
+    background: var(--primary);
+  }
+  .wb-port {
+    position: absolute;
+    border-radius: 999px;
+    background: rgba(0, 212, 255, 0.25);
+    border-style: solid;
+    border-color: var(--primary);
+    cursor: crosshair;
+    transition: transform 100ms;
+  }
+  .wb-port:hover {
+    transform: scale(1.4);
+    background: var(--primary);
+  }
+  .wb-snap {
+    position: absolute;
+    pointer-events: none;
+    border-style: solid;
+    border-color: var(--success);
+    box-shadow: 0 0 12px var(--success-glow);
+  }
+  .wb-marquee {
+    position: absolute;
+    pointer-events: none;
+    border-style: solid;
+    border-color: var(--primary);
+    background: rgba(0, 212, 255, 0.08);
+  }
+  .wb-eraser {
+    position: absolute;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    border-style: solid;
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.15);
+  }
+}

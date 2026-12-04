@@ -1,0 +1,24 @@
+[project]
+name = "strom-board"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "apibase",
+]
+
+[project.optional-dependencies]
+postgres = ["apibase[postgres]"]
+mysql = ["apibase[mysql]"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# Update the base with: uv lock --upgrade-package apibase && uv sync
+apibase = { path = "/home/Workspace/APIBase", editable = true }
+
+[dependency-groups]
+dev = ["pytest", "pytest-django"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "strom_board.settings"
